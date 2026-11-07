@@ -68,7 +68,9 @@ function Gear.SaveWeapons()
     }
 end
 
-function Gear.RestoreWeapons(manual)
+-- manual: called by the player (/ea weapon, settings button)
+-- urgent: entering combat - equip both hands right now, even mid-cast
+function Gear.RestoreWeapons(manual, urgent)
     local saved = ns.db.savedGear
     if not saved then
         if manual then ns.Print("No saved weapons to re-equip.") end
@@ -78,16 +80,50 @@ function Gear.RestoreWeapons(manual)
         Gear.pendingRestore = true
         return
     end
-    if ns.fishing then return end
+    if ns.fishing and not (manual or urgent) then return end
     ns.db.savedGear = nil
     if saved.mh then EquipItemByName(saved.mh, SLOT_MH) end
     if saved.oh then
-        C_Timer.After(0.5, function()
-            if not InCombatLockdown() then EquipItemByName(saved.oh, SLOT_OH) end
-        end)
+        if urgent then
+            EquipItemByName(saved.oh, SLOT_OH)
+        else
+            C_Timer.After(0.5, function()
+                if not InCombatLockdown() then EquipItemByName(saved.oh, SLOT_OH) end
+            end)
+        end
     end
-    ns.Print("Your previous weapons have been re-equipped.")
+    ns.Print(urgent and "Combat! Your weapons have been re-equipped."
+        or "Your previous weapons have been re-equipped.")
 end
+
+-- PLAYER_REGEN_DISABLED fires just before combat lockdown starts, which is the
+-- last moment equipment can still be changed by an addon.
+ns.On("PLAYER_REGEN_DISABLED", function()
+    if ns.db.combatEquip and ns.db.savedGear then
+        Gear.RestoreWeapons(false, true)
+    end
+end)
+
+-- ---------- Lure timer ----------
+-- Returns seconds left on the lure, 0 if the pole has none, nil if we can't tell
+-- (no pole in the main hand).
+function Gear.LureRemaining()
+    if Gear.EquippedPoleSlot() ~= SLOT_MH then return nil end
+    local hasMH, expirationMS = GetWeaponEnchantInfo()
+    if hasMH and expirationMS then return expirationMS / 1000 end
+    return 0
+end
+
+local lastLure = nil
+C_Timer.NewTicker(1, function()
+    if not ns.db or not ns.db.enabled then return end
+    local left = Gear.LureRemaining()
+    if lastLure and lastLure > 0 and left == 0 and ns.sessionActive then
+        ns.Fire("LURE_EXPIRED", Gear.FindLure())
+    end
+    lastLure = left
+    ns.Fire("LURE_TICK", left)
+end)
 
 -- Decides what the key does on this press (out of combat, every press)
 function Gear.BuildMacro()

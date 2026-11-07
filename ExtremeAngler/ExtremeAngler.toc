@@ -12,4 +12,5 @@ Gear.lua
 Stats.lua
 UI.lua
 Toast.lua
+Click.lua
 Options.lua

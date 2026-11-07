@@ -12,7 +12,7 @@
 2. Wait for the splash (Extreme Angler turns the splash up for you).
 3. Press the **same key** → **catch**. Your key instantly goes back to casting.
 
-That's it. The default key is **`<`** - change it any time in the settings or with `/ea key F`.
+That's it. The default key is **`<`** - change it in **Options > Keybindings > Extreme Angler**, in the addon's settings, or with `/ea key F`. Prefer the mouse? Turn on **double right-click to cast**.
 
 ---
 
@@ -36,8 +36,10 @@ No macros to write, no extra buttons for poles or lures, no switching keys betwe
 
 ### One key fishing
 - One keybind casts Fishing and catches the fish (uses the game's *Interact With Target* on the bobber).
-- **Fishing pole swap:** no pole equipped? The first press equips one from your bags. When you stop fishing, your weapons are re-equipped.
-- **Lures:** if your pole has no lure, the key applies the best usable lure from your bags first. A warning shows when you're out.
+- Set the key in the game's own **Keybindings** menu or in Extreme Angler's settings - they stay in sync.
+- Optional **double right-click to cast** on the game world (players, NPCs and the bobber still right-click as normal).
+- **Fishing pole swap:** no pole equipped? The first press equips one from your bags. When you stop fishing (after 10/20/30/60 s, your choice), your weapons are re-equipped - and **instantly if combat starts**.
+- **Lures:** if your pole has no lure, the key applies the best usable lure from your bags first. The stats card shows the **time left on your lure**, and a card tells you when it expires.
 - **Auto loot** while fishing, then your own setting is restored.
 
 ### Hear every splash
@@ -45,6 +47,7 @@ While you fish, a sound profile makes the splash easy to hear - effects to max, 
 
 ### Stats card
 - Fishing **skill bar** with your lure bonus and how many points to the cap (flashes on skill up).
+- **Lure timer** - time left on your pole's lure.
 - **Session** casts and catches.
 - **Zone loot table:** the most common catches in your current zone, with item icons, quality colors and percentages. Hover a row for the item tooltip.
 - Collapses to a single line. Lock, collapse and settings buttons right on the card.
@@ -57,6 +60,7 @@ Small cards that slide in and fade out:
 - **New catch!** - first time you catch an item (or first time in this zone)
 - **Rare catch!** - uncommon quality or better
 - **Fishing skill up** - with a reminder to train when you hit the cap
+- **Lure expired** - while you're fishing
 - **Session summary** - casts, catches, catch rate and new finds
 
 Each card type has a fitting game sound (or pick one sound for all, or none).

@@ -13,7 +13,7 @@ ADDONS="${WOW_ADDONS:-/c/Games/World of Warcraft/_forever_/Interface/AddOns}"
 CHECK="node $ROOT/.tools/check.js"
 NAME=ExtremeAngler
 SRC="$ROOT/$NAME"
-MODULES="Core Gear Stats UI Toast Options"
+MODULES="Core Gear Stats UI Toast Click Options"
 
 package() {
   local version
@@ -25,7 +25,7 @@ package() {
   python - "$SRC" "$zip" "$NAME" <<'EOF'
 import os, sys, zipfile
 src, out, name = sys.argv[1:4]
-keep = lambda f: f.endswith(('.lua', '.toc')) or f in ('LICENSE', 'CHANGELOG.md', 'README.md')
+keep = lambda f: f.endswith((".lua", ".toc", ".xml")) or f in ('LICENSE', 'CHANGELOG.md', 'README.md')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in sorted(filter(keep, os.listdir(src))):
         z.write(os.path.join(src, f), name + '/' + f)
@@ -47,7 +47,8 @@ install() {
   mkdir -p "$dst"
   rm -f "$dst"/*.lua
   cp "$out" "$dst/$NAME.lua"
-  sed "s/^Core.lua\$/$NAME.lua/; /^\\(Gear\\|Stats\\|UI\\|Toast\\|Options\\)\\.lua\$/d" "$SRC/$NAME.toc" > "$dst/$NAME.toc"
+  cp "$SRC/Bindings.xml" "$dst/Bindings.xml"
+  sed "s/^Core.lua\$/$NAME.lua/; /^\\(Gear\\|Stats\\|UI\\|Toast\\|Click\\|Options\\)\\.lua\$/d" "$SRC/$NAME.toc" > "$dst/$NAME.toc"
   rm -f "$out"
   echo "$NAME: syntax OK, installed to $dst"
 }

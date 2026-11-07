@@ -58,7 +58,7 @@ end)
 
 -- Sleep mode: when ExtremeAngler is turned off, stop listening to everything except
 -- the few events needed to start up, clean up and wake again.
-local ALWAYS_ON = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_LOGOUT = true, PLAYER_REGEN_ENABLED = true }
+local ALWAYS_ON = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_LOGOUT = true, PLAYER_REGEN_ENABLED = true, UPDATE_BINDINGS = true }
 function ns.SetEventsActive(active)
     for event in pairs(events) do
         if not ALWAYS_ON[event] then
@@ -75,6 +75,9 @@ ns.defaults = {
     autoLoot = true,
     poleSwap = true,
     autoLure = true,
+    doubleClick = false,
+    combatEquip = true,
+    notifyLure = true,
     lureWarn = true,
     skillNotify = true,
     showPanel = true,
@@ -123,8 +126,44 @@ btn:SetScript("PreClick", function(self, _, down)
     if InCombatLockdown() or not ns.db then return end
     -- The key fires on both press and release; only prepare on the one that actually executes
     if (down and true or false) ~= (GetCVarBool("ActionButtonUseKeyDown") and true or false) then return end
-    self:SetAttribute("macrotext", ns.Gear.BuildMacro())
+    -- Turned off: a key bound in the game's Keybindings menu does nothing
+    self:SetAttribute("macrotext", ns.db.enabled and ns.Gear.BuildMacro() or "")
 end)
+
+-- ---------- Game Keybindings menu (Bindings.xml) ----------
+-- The fishing key also appears under Options > Keybindings > Extreme Angler.
+-- Both ways of setting it stay in sync: a key set in that menu becomes our key,
+-- and a key chosen in our own settings is written there (if the key is free).
+local BIND_CMD = "CLICK ExtremeAnglerCastButton:LeftButton"
+BINDING_HEADER_EXTREMEANGLER = "Extreme Angler"
+_G["BINDING_NAME_" .. BIND_CMD] = "Smart Cast (cast / catch)"
+
+local writingBinding = false
+
+local function WriteGameBinding(key)
+    if InCombatLockdown() or not key or key == "" then return end
+    writingBinding = true
+    local k1, k2 = GetBindingKey(BIND_CMD)
+    for _, k in ipairs({ k1 or false, k2 or false }) do
+        if k and k ~= key then SetBinding(k) end -- move our command off old keys
+    end
+    local action = GetBindingAction(key)
+    if action == "" or action == BIND_CMD then
+        SetBinding(key, BIND_CMD) -- never steal a key that's bound to something else
+    end
+    SaveBindings(GetCurrentBindingSet())
+    writingBinding = false
+end
+
+local function SyncFromGameBindings()
+    if writingBinding or not ns.db then return end
+    local key = GetBindingKey(BIND_CMD)
+    if key and key ~= ns.db.key then
+        ns.db.key = key
+        ns.ApplyBinding()
+        ns.Fire("OPTIONS")
+    end
+end
 
 function ns.ApplyBinding(mode)
     mode = mode or ns.mode
@@ -150,6 +189,7 @@ end
 
 function ns.SetKey(key)
     ns.db.key = key
+    WriteGameBinding(key)
     ns.ApplyBinding()
     ns.Print("Fishing key: |cffffff00" .. key .. "|r")
     ns.Fire("OPTIONS")
@@ -239,6 +279,8 @@ end)
 
 ns.On("PLAYER_LOGIN", function()
     if ns.db.savedCVars and not InCombatLockdown() then RestoreCVars() end
+    -- A key set in the game's Keybindings menu wins; otherwise publish ours there
+    if GetBindingKey(BIND_CMD) then SyncFromGameBindings() else WriteGameBinding(ns.db.key) end
     ns.ApplyBinding("cast")
     if not ns.db.enabled then ns.SetEventsActive(false) end
     ns.Fire("LOGIN")
@@ -275,6 +317,8 @@ end)
 ns.On("PLAYER_REGEN_ENABLED", function()
     if pendingBind then ns.ApplyBinding(pendingBind) end
 end)
+
+ns.On("UPDATE_BINDINGS", SyncFromGameBindings)
 
 ns.On("PLAYER_LOGOUT", function()
     if ns.db and ns.db.savedCVars then RestoreCVars() end

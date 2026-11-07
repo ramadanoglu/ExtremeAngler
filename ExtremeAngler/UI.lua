@@ -278,30 +278,37 @@ do
     flashAnim:SetToFinalAlpha(true)
 end
 
+-- Lure (time left on the pole's lure)
+local lureLabel = Text(body, "GameFontDisableSmall")
+lureLabel:SetPoint("TOPLEFT", PAD, -34)
+lureLabel:SetText("LURE")
+local lureValue = Text(body, "GameFontHighlightSmall", "RIGHT")
+lureValue:SetPoint("TOPRIGHT", -PAD, -34)
+
 -- Session
 local sessionLabel = Text(body, "GameFontDisableSmall")
-sessionLabel:SetPoint("TOPLEFT", PAD, -34)
+sessionLabel:SetPoint("TOPLEFT", PAD, -50)
 sessionLabel:SetText("SESSION")
 local sessionValue = Text(body, "GameFontHighlightSmall", "RIGHT")
-sessionValue:SetPoint("TOPRIGHT", -PAD, -34)
+sessionValue:SetPoint("TOPRIGHT", -PAD, -50)
 
 local divider = body:CreateTexture(nil, "ARTWORK")
 divider:SetColorTexture(1, 1, 1, 0.06)
 divider:SetSize(CW, 1)
-divider:SetPoint("TOPLEFT", PAD, -50)
+divider:SetPoint("TOPLEFT", PAD, -66)
 
 -- Zone
 local zoneLabel = Text(body, "GameFontNormalSmall")
-zoneLabel:SetPoint("TOPLEFT", PAD, -58)
+zoneLabel:SetPoint("TOPLEFT", PAD, -74)
 zoneLabel:SetWidth(CW - 60)
 local zoneValue = Text(body, "GameFontDisableSmall", "RIGHT")
-zoneValue:SetPoint("TOPRIGHT", -PAD, -58)
+zoneValue:SetPoint("TOPRIGHT", -PAD, -74)
 
 local emptyText = Text(body, "GameFontDisableSmall")
-emptyText:SetPoint("TOPLEFT", PAD, -76)
+emptyText:SetPoint("TOPLEFT", PAD, -92)
 emptyText:SetText("No catches here yet.")
 
-local ROWS_TOP = 74
+local ROWS_TOP = 90
 local rows = {}
 
 local function RowOnEnter(self)
@@ -339,6 +346,25 @@ local function GetRow(i)
 
     rows[i] = row
     return row
+end
+
+-- Updated once a second by the lure ticker; only touches the text when it changes
+local lastLureText = nil
+local function SetLure(left)
+    local text
+    if left == nil then
+        text = "|cff999999-|r"
+    elseif left <= 0 then
+        text = "|cffff6060none|r"
+    else
+        local m = math.floor(left / 60)
+        local color = left < 60 and "|cffffb040" or "|cffffffff"
+        text = ("%s%d:%02d|r"):format(color, m, math.floor(left % 60))
+    end
+    if text ~= lastLureText then
+        lastLureText = text
+        lureValue:SetText(text)
+    end
 end
 
 -- ---------- Panel update ----------
@@ -386,6 +412,8 @@ local function RefreshPanel()
         skillValue:SetText("|cff999999-|r")
         skillBar:SetValue(0)
     end
+
+    SetLure(ns.Gear.LureRemaining())
 
     -- Session
     sessionValue:SetFormattedText("%d casts  |cff999999·|r  %d fish", s.casts, s.catches)
@@ -552,6 +580,9 @@ ns.Listen("LOGIN", function()
 end)
 
 ns.Listen("STATS", UI.Request)
+ns.Listen("LURE_TICK", function(left)
+    if panel:IsShown() and not ns.db.collapsed then SetLure(left) end
+end)
 ns.Listen("SESSION_START", UI.Request)
 ns.Listen("SESSION_END", UI.Request)
 ns.Listen("OPTIONS", function() UI.Request(); RefreshTimer() end)

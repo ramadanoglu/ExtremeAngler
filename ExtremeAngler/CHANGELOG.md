@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (1.1.0)
+
+- The fishing key now also appears in the game's Options > Keybindings > Extreme Angler, and stays in sync with the key chosen in Extreme Angler's settings.
+- Optional double right-click to cast (off by default). Uses Smart Cast too: equips your pole and applies a lure first if needed.
+- Lure timer on the stats card, plus a "Lure expired" notification while you're fishing.
+- Weapons are re-equipped the moment combat starts if you're attacked while holding the fishing pole (can be turned off).
+- Choose how long after your last cast fishing counts as finished: 10, 20, 30 or 60 seconds.
+- Settings panel reorganized: the fishing key is now at the top right.
+
 ## 1.0.0
 
 First public release.

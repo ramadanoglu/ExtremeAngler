@@ -29,7 +29,7 @@ local SND = {
 }
 local FALLBACKS = { SND.achieve, 569593 } -- 569593 = levelup
 
-local SMART = { new = SND.loot, rare = SND.epic, skill = SND.skill, summary = SND.objective }
+local SMART = { new = SND.loot, rare = SND.epic, skill = SND.skill, summary = SND.objective, lure = SND.social }
 
 local SOUND_CHOICES = {
     { key = "smart",     label = "Smart (per card)" },
@@ -208,6 +208,21 @@ ns.Listen("CATCH", function(itemID, quantity, newInZone, newEver, quality)
     elseif db.notifyRare and quality and quality >= 2 then
         ns.Toast(icon, "Rare catch!", itemText, { r, g, b }, itemID, "rare")
     end
+end)
+
+ns.Listen("LURE_EXPIRED", function(nextLure)
+    if not ns.db.notifyLure then return end
+    local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+    local icon = nextLure and GetIcon and GetIcon(nextLure) or FISH_ICON
+    local text
+    if nextLure and ns.db.autoLure then
+        text = "Press your fishing key to apply a new one."
+    elseif nextLure then
+        text = "Apply a new lure from your bags."
+    else
+        text = "|cffff6060You're out of lures.|r"
+    end
+    ns.Toast(icon, "Lure expired", text, { 1, 0.65, 0.25 }, nextLure, "lure")
 end)
 
 ns.Listen("SKILL_UP", function(rank, maxRank)
