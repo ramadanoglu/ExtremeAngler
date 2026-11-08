@@ -10,7 +10,11 @@ local DOUBLE_CLICK = 0.4 -- seconds between the two clicks
 local mouseBtn = CreateFrame("Button", "ExtremeAnglerMouseButton", UIParent, "SecureActionButtonTemplate")
 mouseBtn:RegisterForClicks("AnyUp")
 mouseBtn:SetAttribute("type", "macro")
-mouseBtn:SetAttribute("typerelease", "macro") -- runs on release even with "cast on key down"
+-- The button only ever sees the release (it is bound after the press). With
+-- "cast on key down" on, a plain release is ignored; pressAndHoldAction makes the
+-- release run "typerelease" whatever that setting is.
+mouseBtn:SetAttribute("pressAndHoldAction", true)
+mouseBtn:SetAttribute("typerelease", "macro")
 mouseBtn:SetAttribute("macrotext", "/cast " .. ns.FISHING_NAME)
 
 local owner = CreateFrame("Frame")
@@ -25,8 +29,7 @@ end
 
 mouseBtn:SetScript("PreClick", function(self)
     if InCombatLockdown() or not ns.db then return end
-    self:SetAttribute("macrotext", ns.Gear.BuildMacro())
-end)
+    self:SetAttribute("macrotext", ns.Gear.BuildMacro())end)
 mouseBtn:SetScript("PostClick", function() C_Timer.After(0, Disarm) end)
 
 local function OverWorld()
