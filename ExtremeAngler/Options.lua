@@ -200,7 +200,8 @@ Header("Display", R, y); y = y - 22
 g, s = Opt("locked");           Check(R, y, "Lock panel, timer and cards", "Uncheck to drag the panel, the timer bar and the notification cards. You can also use the lock button on the panel.", g, s); y = y - ROW
 g, s = Opt("showPanel");        Check(R, y, "Show stats panel", "Skill, lure, session catches and the loot table for the current zone.", g, s); y = y - ROW
 g, s = Opt("panelOnlyFishing"); Check(R, y, "Only while fishing", "Hide the panel when you are not fishing.", g, s, true); y = y - ROW
-g, s = Opt("showTimer");        Check(R, y, "Show bobber timer", "A bar showing how long the bobber has left.", g, s); y = y - ROW - GAP
+g, s = Opt("showTimer");        Check(R, y, "Show bobber timer", "A bar showing how long the bobber has left.", g, s); y = y - ROW
+g, s = Opt("showMapSkill");     Check(R, y, "Show fishing skill on the world map", "Adds a line to the world map with the fishing skill each zone needs.", g, s); y = y - ROW - GAP
 
 Header("Sound profile (while fishing)", R, y); y = y - 22
 g, s = SoundOpt("enabled");      Check(R, y, "Enable sound profile", "Changes your sound settings while fishing so the splash is easy to hear, then restores them.", g, s); y = y - ROW
@@ -228,6 +229,8 @@ y = y - 28
 Button("Re-equip my weapons", 180, R, y, function() ns.Gear.RestoreWeapons(true) end)
 y = y - 28
 Button("Show a test notification", 180, R, y, function() ns.TestToast() end)
+y = y - 28
+Button("Open Fishing Guide", 180, R, y, function() ns.ToggleGuide() end)
 
 local note = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 note:SetPoint("BOTTOMLEFT", 16, 16)

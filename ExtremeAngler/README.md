@@ -32,6 +32,16 @@ No macros to write, no extra buttons for poles or lures, no switching keys betwe
 
 ---
 
+## 📖 Fishing Guide - where to fish next
+
+No more alt-tabbing to look it up. Open the guide with `/ea guide`, the book icon on the stats card, or a key from **Options > Keybindings**.
+
+- **Zones:** every zone's fishing range - the skill to catch anything and the skill where fish stop getting away - with its fish. Rows are coloured for your skill (your best pole and lure included): red too low, yellow fish can escape, green good, gray easy.
+- **Best for you now:** the hardest zones where nothing gets away at your skill.
+- **Fish search:** type a fish name, click it, see every zone it comes from.
+- **World map:** each zone map shows its fishing range and your skill; on the continent map, hover a zone.
+- **New zones:** places with no public data yet learn from your own catches and show it as "your data", never as fact.
+
 ## Features
 
 ### One key fishing
@@ -87,7 +97,10 @@ Catches are counted from loot messages, so stats stay accurate with fast auto-lo
 | `/ea sound` | Toggle the fishing sound profile |
 | `/ea weapon` | Re-equip your previous weapons now |
 | `/ea test` | Show a test notification |
+| `/ea guide` | Open the Fishing Guide |
 | `/ea reset` | Reset statistics |
+| `/ea reset guide` | Forget learned zone data for the guide |
+| `/ea where` | Show map info (for bug reports) |
 | `/ea mem` | Show memory usage |
 | `/ea welcome` | Show the welcome message again |
 

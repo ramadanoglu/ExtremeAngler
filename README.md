@@ -25,6 +25,10 @@ Every press of your fishing key does the **one thing you need next**:
 
 **No automation:** Extreme Angler never acts on its own. Every action is one key press that you make.
 
+## 📖 Fishing Guide
+
+Where should you fish at your skill? `/ea guide` lists every zone's fishing range and its fish, coloured for your skill, with the best zones for you right now. Search a fish to see where it comes from, and the world map shows each zone's fishing range. New WoW Forever zones without public data learn from your own catches.
+
 See the full feature list, commands and FAQ in [ExtremeAngler/README.md](ExtremeAngler/README.md).
 
 ## Install
@@ -42,15 +46,16 @@ Restart the game. Your fishing key is `<` by default - type `/ea options` to cha
 ## Development
 
 ```
-ExtremeAngler/   the addon (Core, Gear, Stats, UI, Toast, Options + .toc)
-.tools/          syntax checker (Node.js + luaparse) and the logo generator
+ExtremeAngler/   the addon (Core, Data, Logic, Gear, Stats, UI, Toast, Click, Guide, Map, Options + .toc)
+.tools/          syntax checker (luaparse), Lua unit tests (fengari) and the logo generator
 media/           logo
 build.sh         install into the game / package a release zip
 CURSEFORGE.md    texts for the CurseForge project page
 ```
 
 ```bash
-cd .tools && npm install && cd ..   # once, for the Lua syntax check
+cd .tools && npm install && cd ..   # once, for the syntax check and tests
+node .tools/test.js                 # Lua unit tests (guide logic and data)
 bash build.sh                       # bundle + syntax-check + install into WoW
 bash build.sh package               # dist/ExtremeAngler-<version>.zip
 ```
