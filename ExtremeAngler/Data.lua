@@ -73,11 +73,17 @@ FishData.zones = {
 }
 
 -- WoW Forever's new zones: no public fishing data yet, learned from catches.
--- Filled in from in-game /ea where output.
-FishData.newZones = {}
+FishData.newZones = {
+    2548, -- Riverglades
+    2652, -- Shen'dralas
+    2521, -- Zephras Isle
+    2482, -- Mount Hyjal
+}
 
 -- Community reports shown on a zone's row (not thresholds)
-FishData.notes = {}
+FishData.notes = {
+    [2548] = "Community report: Powderfuse Port, about 210 skill with a lure",
+}
 
 -- Fishing skill bonus of poles and lures
 FishData.poles = {
