@@ -389,6 +389,8 @@ SlashCmdList.EXTREMEANGLER = function(msg)
     elseif cmd == "debug" then
         ns.db.debug = not ns.db.debug
         ns.Print("Debug output: " .. (ns.db.debug and "ON" or "OFF"))
+    elseif cmd == "where" then
+        ns.Stats.PrintWhere()
     elseif cmd == "welcome" then
         ns.ShowWelcome()
     elseif cmd == "mem" or cmd == "memory" then
@@ -412,5 +414,6 @@ SlashCmdList.EXTREMEANGLER = function(msg)
         ns.Print("/ea mem  - show memory usage")
         ns.Print("/ea test  - show a test notification")
         ns.Print("/ea welcome  - show the welcome message again")
+        ns.Print("/ea where  - show map info (for bug reports)")
     end
 end

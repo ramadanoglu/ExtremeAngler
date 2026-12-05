@@ -246,3 +246,43 @@ function Stats.Reset()
     ns.Print("Statistics reset.")
     ns.Fire("STATS")
 end
+
+-- ---------- Zone map ID ----------
+-- The player's zone as a uiMapID: walks up from sub-maps (caves, buildings,
+-- micro-dungeons) to the zone they belong to.
+local ZONE_TYPE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
+function Stats.ZoneMapID()
+    if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+    local id = C_Map.GetBestMapForUnit("player")
+    local info = id and C_Map.GetMapInfo(id)
+    while info and info.mapType and info.mapType > ZONE_TYPE and info.parentMapID and info.parentMapID > 0 do
+        local parent = C_Map.GetMapInfo(info.parentMapID)
+        if not parent then break end
+        id, info = info.parentMapID, parent
+    end
+    return id
+end
+
+function Stats.PrintWhere()
+    local best = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if not best then ns.Print("No map information here."); return end
+    local chain, id = {}, best
+    while id and id > 0 and #chain < 8 do
+        local info = C_Map.GetMapInfo(id)
+        if not info then break end
+        chain[#chain + 1] = ("%d:%s:%s"):format(id, tostring(info.mapType), info.name or "?")
+        id = info.parentMapID
+    end
+    local zone = Stats.ZoneMapID()
+    local zinfo = zone and C_Map.GetMapInfo(zone)
+    ns.Print(("Map %d, zone %s (%s)"):format(best, tostring(zone), zinfo and zinfo.name or "?"))
+    ns.Print("Chain: " .. table.concat(chain, " > "))
+end
+
+-- Debug: shows the game's error messages, to find the "fish got away" message
+ns.On("UI_ERROR_MESSAGE", function(errType, msg)
+    if not ns.db or not ns.db.debug then return end
+    ns.Print(("error: type=%s msg=%s escaped=%s notHooked=%s"):format(tostring(errType), tostring(msg),
+        tostring(ERR_FISH_ESCAPED ~= nil and msg == ERR_FISH_ESCAPED),
+        tostring(ERR_FISH_NOT_HOOKED ~= nil and msg == ERR_FISH_NOT_HOOKED)))
+end)
