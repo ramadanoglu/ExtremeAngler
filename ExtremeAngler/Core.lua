@@ -399,6 +399,8 @@ SlashCmdList.EXTREMEANGLER = function(msg)
         ns.Print("Debug output: " .. (ns.db.debug and "ON" or "OFF"))
     elseif cmd == "where" then
         ns.Stats.PrintWhere()
+    elseif cmd == "maps" then
+        ns.Stats.PrintUnknownZones()
     elseif cmd == "welcome" then
         ns.ShowWelcome()
     elseif cmd == "mem" or cmd == "memory" then

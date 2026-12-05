@@ -257,6 +257,21 @@ function Stats.ZoneMapID()
     return ns.Logic.ZoneOf(C_Map.GetBestMapForUnit("player"), C_Map.GetMapInfo)
 end
 
+-- Lists every zone-type map the guide has no data for (finds new zones
+-- without having to travel there)
+function Stats.PrintUnknownZones()
+    local found = 0
+    for id = 1, 3000 do
+        local info = C_Map.GetMapInfo(id)
+        if info and info.mapType == 3 and not ns.FishData.zones[id] then
+            local parent = info.parentMapID and C_Map.GetMapInfo(info.parentMapID)
+            ns.Print(("%d: %s (%s)"):format(id, info.name or "?", parent and parent.name or "-"))
+            found = found + 1
+        end
+    end
+    ns.Print(("%d zones without guide data."):format(found))
+end
+
 function Stats.PrintWhere()
     local best = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     if not best then ns.Print("No map information here."); return end
