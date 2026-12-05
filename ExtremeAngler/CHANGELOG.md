@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (1.2.0)
+## 1.2.0
+
+### Fishing Guide
 
 - Fishing Guide (/ea guide, the book icon on the stats card, or a key in Keybindings): every zone's fishing skill range and its fish, coloured for your skill, with the best zones for you right now.
 - Fish search: find which zones a fish comes from.
@@ -8,7 +10,7 @@
 - New zones without public data learn from your own catches and show "your data" until there's more.
 - /ea reset guide forgets learned zone data; /ea reset no longer touches it.
 
-## Unreleased (1.1.0)
+### Also new
 
 - The fishing key now also appears in the game's Options > Keybindings > Extreme Angler, and stays in sync with the key chosen in Extreme Angler's settings.
 - Optional double right-click to cast (off by default). Uses Smart Cast too: equips your pole and applies a lure first if needed.

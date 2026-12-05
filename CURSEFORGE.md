@@ -25,11 +25,11 @@ MIT
 Paste the contents of ExtremeAngler/README.md (CurseForge's description editor accepts Markdown).
 
 ## File upload
-- File: dist/ExtremeAngler-1.0.0.zip
-- Display name: Extreme Angler 1.0.0
+- File: dist/ExtremeAngler-1.2.0.zip
+- Display name: Extreme Angler 1.2.0
 - Release type: Beta (switch to Release after some feedback)
 - Game version: WoW Forever 1.60.x
-- Changelog: paste ExtremeAngler/CHANGELOG.md (1.0.0 section)
+- Changelog: paste ExtremeAngler/CHANGELOG.md (the section of the version you upload)
 
 ## Screenshots to take in game (1920x1080 or similar, UI only, no personal info)
 1. Stats card while fishing (expanded), with a few catches in the zone table
@@ -37,6 +37,8 @@ Paste the contents of ExtremeAngler/README.md (CurseForge's description editor a
 3. A "New catch!" and a "Fishing skill up" card (use /ea test for a preview)
 4. Settings panel (Options -> AddOns -> Extreme Angler)
 5. Collapsed card (one line)
+6. Fishing Guide window (/ea guide), Zones tab
+7. World map with the fishing skill line in the corner
 
 ## Logo / avatar
 Use media/logo.png (512x512). Regenerate with: python .tools/logo.py media/logo.png
