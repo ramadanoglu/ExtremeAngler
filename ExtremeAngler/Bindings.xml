@@ -1,3 +1,4 @@
 <Bindings>
 	<Binding name="CLICK ExtremeAnglerCastButton:LeftButton" header="EXTREMEANGLER" category="ADDONS"/>
+	<Binding name="EXTREMEANGLER_GUIDE" category="ADDONS">ExtremeAngler_ToggleGuide()</Binding>
 </Bindings>

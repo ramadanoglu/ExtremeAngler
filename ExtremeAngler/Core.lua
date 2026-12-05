@@ -365,6 +365,10 @@ SlashCmdList.EXTREMEANGLER = function(msg)
         ns.OpenOptions()
         return
     end
+    if cmd == "guide" then
+        ns.ToggleGuide()
+        return
+    end
     if InCombatLockdown() then ns.Print("Settings can't be changed in combat."); return end
 
     if cmd == "key" then
@@ -409,6 +413,7 @@ SlashCmdList.EXTREMEANGLER = function(msg)
     else
         ns.Print("/ea  - toggle on/off")
         ns.Print("/ea options  - open settings")
+        ns.Print("/ea guide  - open the fishing guide")
         ns.Print("/ea key <KEY>  - change the fishing key (current: " .. ns.db.key .. ")")
         ns.Print("/ea panel  - show/hide the stats panel")
         ns.Print("/ea lock  - lock/unlock the panel and timer for moving")

@@ -123,6 +123,11 @@ local function MakeMovable(frame, key)
 end
 
 -- Child frames that take the mouse (rows, buttons) forward drags to the panel
+-- Shared with the Fishing Guide window
+UI.SetFlatBackdrop = SetFlatBackdrop
+UI.Text = Text
+UI.ACCENT = { ACCENT_R, ACCENT_G, ACCENT_B }
+
 local function ForwardDrag(child, target, key)
     child:RegisterForDrag("LeftButton")
     child:SetScript("OnDragStart", function() StartDrag(target) end)
@@ -210,6 +215,9 @@ end, function()
     ns.Fire("OPTIONS")
 end)
 lockBtn:SetPoint("RIGHT", collapseBtn, "LEFT", -6, 0)
+
+local guideBtn = IconButton("Interface\\Icons\\INV_Misc_Book_09", 14, "Fishing Guide", function() ns.ToggleGuide() end)
+guideBtn:SetPoint("RIGHT", lockBtn, "LEFT", -6, 0)
 do
     local function Piece(w, h)
         local t = lockBtn:CreateTexture(nil, "ARTWORK")
