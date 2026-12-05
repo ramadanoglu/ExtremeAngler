@@ -252,17 +252,9 @@ end
 -- ---------- Zone map ID ----------
 -- The player's zone as a uiMapID: walks up from sub-maps (caves, buildings,
 -- micro-dungeons) to the zone they belong to.
-local ZONE_TYPE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
 function Stats.ZoneMapID()
     if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
-    local id = C_Map.GetBestMapForUnit("player")
-    local info = id and C_Map.GetMapInfo(id)
-    while info and info.mapType and info.mapType > ZONE_TYPE and info.parentMapID and info.parentMapID > 0 do
-        local parent = C_Map.GetMapInfo(info.parentMapID)
-        if not parent then break end
-        id, info = info.parentMapID, parent
-    end
-    return id
+    return ns.Logic.ZoneOf(C_Map.GetBestMapForUnit("player"), C_Map.GetMapInfo)
 end
 
 function Stats.PrintWhere()

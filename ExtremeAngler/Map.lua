@@ -61,7 +61,7 @@ end
 
 function Map.Refresh()
     if not holder then return end
-    holder:SetScript("OnUpdate", nil)
+    Map.driver:SetScript("OnUpdate", nil)
     hovered = nil
     if not (ns.db and ns.db.showMapSkill) then holder:Hide(); return end
     local mapID = WorldMapFrame:GetMapID()
@@ -73,13 +73,11 @@ function Map.Refresh()
         Show(LineFor(mapID))
     elseif info.mapType == CONTINENT_TYPE then
         holder:Hide()
-        -- the holder is hidden, so the OnUpdate runs on the always-shown driver
+        -- the hover check runs on the driver, which stays shown while the line is hidden
         Map.driver:SetScript("OnUpdate", OnUpdate)
-        return
     else
         holder:Hide()
     end
-    Map.driver:SetScript("OnUpdate", nil)
 end
 
 local function Create()

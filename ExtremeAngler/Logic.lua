@@ -10,6 +10,19 @@ local CLEAN_SAMPLES = 10   -- casts in a bucket before "no escapes" counts
 local FEW_SAMPLES = 20     -- total casts below this are marked "few samples"
 local GREEN_RANGE = 75     -- above clean + this a zone is "too easy"
 
+-- The zone a map belongs to: walks up from sub-maps (caves, buildings),
+-- never returns a continent or world map. getInfo = C_Map.GetMapInfo.
+local ZONE = 3
+function Logic.ZoneOf(mapID, getInfo)
+    local info = mapID and getInfo(mapID)
+    while info and info.mapType and info.mapType > ZONE do
+        mapID = info.parentMapID
+        info = mapID and mapID > 0 and getInfo(mapID) or nil
+    end
+    if info and info.mapType == ZONE then return mapID end
+    return nil
+end
+
 function Logic.Bucket(skill)
     return math.floor(skill / BUCKET) * BUCKET
 end

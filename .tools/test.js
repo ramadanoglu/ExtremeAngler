@@ -24,6 +24,12 @@ for (const mod of ["Data", "Logic"]) {
   const src = fs.readFileSync(file, "utf8");
   run(`local chunk = assert((loadstring or load)(${JSON.stringify(src)}, "@${mod}.lua")); chunk("ExtremeAngler", ns)`, mod);
 }
+// Every addon module's source, for tests that load one with stubs: load_module("Map")
+run("__src = {}", "src");
+for (const f of fs.readdirSync(path.join(root, "ExtremeAngler")).filter(f => f.endsWith(".lua"))) {
+  run(`__src[${JSON.stringify(f.slice(0, -4))}] = ${JSON.stringify(fs.readFileSync(path.join(root, "ExtremeAngler", f), "utf8"))}`, "src");
+}
+run(`function load_module(name) assert((loadstring or load)(__src[name], "@" .. name .. ".lua"))("ExtremeAngler", ns) end`, "loader");
 run(`Logic = ns.Logic
 function eq(a, b, msg)
   if a ~= b then error((msg and msg .. ": " or "") .. "expected " .. tostring(b) .. ", got " .. tostring(a), 2) end
