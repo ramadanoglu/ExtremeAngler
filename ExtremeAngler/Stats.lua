@@ -177,6 +177,7 @@ ns.On("CHAT_MSG_LOOT", function(msg)
         st.catches = st.catches + 1
         zone.catches = zone.catches + 1
         RecordBite(lastBite)
+        Stats.Learn("catch")
     end
 
     local name = link:match("%[(.-)%]")
@@ -197,6 +198,7 @@ ns.On("CHAT_MSG_LOOT", function(msg)
     local isNew = zone.items[id] == nil
     zone.items[id] = (zone.items[id] or 0) + quantity
     if isNew then PruneZone(zone.items) end
+    Stats.LearnItem(id, quantity, quality)
     Stats.session.items[id] = (Stats.session.items[id] or 0) + quantity
     ns.Fire("CATCH", id, quantity, isNew, newEver, quality)
     ns.Fire("STATS")
@@ -279,10 +281,67 @@ function Stats.PrintWhere()
     ns.Print("Chain: " .. table.concat(chain, " > "))
 end
 
--- Debug: shows the game's error messages, to find the "fish got away" message
+-- ---------- Learning (Fishing Guide) ----------
+-- Casts, catches and escapes per zone and skill bucket, plus the items caught,
+-- so zones without public data can show what worked for this player.
+local function LearnTarget()
+    local mapID = Stats.ZoneMapID()
+    local rank, _, modifier = Stats.GetSkill()
+    if not (mapID and rank) then return nil end
+    return mapID, rank + (modifier or 0)
+end
+
+function Stats.Learn(kind)
+    local mapID, skill = LearnTarget()
+    if not mapID then return end
+    ns.Logic.Record(ns.db.learn, mapID, skill, kind)
+    if ns.db.debug then ns.Print(("learn: %s map=%d skill=%d"):format(kind, mapID, skill)) end
+    ns.Fire("LEARN")
+end
+
+function Stats.LearnItem(itemID, quantity, quality)
+    local mapID = LearnTarget()
+    if not mapID then return end
+    ns.Logic.RecordItem(ns.db.learn, mapID, itemID, quantity, quality == nil and 1 or quality)
+end
+
+ns.Listen("FISH_START", function() Stats.Learn("cast") end)
+
+-- "Your fish got away!" (not "No fish are hooked", which only means the click came too late)
 ns.On("UI_ERROR_MESSAGE", function(errType, msg)
-    if not ns.db or not ns.db.debug then return end
-    ns.Print(("error: type=%s msg=%s escaped=%s notHooked=%s"):format(tostring(errType), tostring(msg),
-        tostring(ERR_FISH_ESCAPED ~= nil and msg == ERR_FISH_ESCAPED),
-        tostring(ERR_FISH_NOT_HOOKED ~= nil and msg == ERR_FISH_NOT_HOOKED)))
+    if ns.db and ns.db.debug then
+        ns.Print(("error: type=%s msg=%s"):format(tostring(errType), tostring(msg)))
+    end
+    if not ERR_FISH_ESCAPED or msg ~= ERR_FISH_ESCAPED then return end
+    if ns.fishing or (GetTime() - castStopTime) < 3 then Stats.Learn("escape") end
 end)
+
+-- ---------- Effective skill for the guide ----------
+local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+local IsUsableItem = (C_Item and C_Item.IsUsableItem) or IsUsableItem
+local owned = {}
+
+local function Owned(bonuses, needUsable)
+    for i = #owned, 1, -1 do owned[i] = nil end
+    for id in pairs(bonuses) do
+        local have = (GetItemCount(id) or 0) > 0
+            or GetInventoryItemID("player", 16) == id or GetInventoryItemID("player", 28) == id
+        if have and (not needUsable or IsUsableItem(id)) then owned[#owned + 1] = id end
+    end
+    return owned
+end
+
+-- rank, E (rank + best owned pole + best usable lure), poleBonus, lureBonus
+function Stats.EffectiveSkill()
+    local rank = Stats.GetSkill()
+    if not rank then return nil, nil, 0, 0 end
+    local pole = ns.Logic.BestBonus(Owned(ns.FishData.poles, false), ns.FishData.poles)
+    local lure = ns.Logic.BestBonus(Owned(ns.FishData.lures, true), ns.FishData.lures)
+    return rank, rank + pole + lure, pole, lure
+end
+
+function Stats.ResetLearned()
+    ns.db.learn = {}
+    ns.Print("Learned fishing guide data reset.")
+    ns.Fire("LEARN")
+end

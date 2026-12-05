@@ -100,6 +100,8 @@ ns.defaults = {
         muteDialog = false,
     },
     stats = { casts = 0, catches = 0, items = {}, zones = {}, names = {} },
+    learn = {},
+    showMapSkill = true,
 }
 
 local function CopyDefaults(src, dst)
@@ -382,6 +384,8 @@ SlashCmdList.EXTREMEANGLER = function(msg)
         ns.Fire("OPTIONS")
     elseif cmd == "weapon" then
         ns.Gear.RestoreWeapons(true)
+    elseif cmd == "reset" and arg:lower() == "guide" then
+        ns.Stats.ResetLearned()
     elseif cmd == "reset" then
         ns.Stats.Reset()
     elseif cmd == "test" then
@@ -411,6 +415,7 @@ SlashCmdList.EXTREMEANGLER = function(msg)
         ns.Print("/ea sound  - toggle the sound profile")
         ns.Print("/ea weapon  - re-equip your previous weapons now")
         ns.Print("/ea reset  - reset statistics")
+        ns.Print("/ea reset guide  - forget learned zone data")
         ns.Print("/ea mem  - show memory usage")
         ns.Print("/ea test  - show a test notification")
         ns.Print("/ea welcome  - show the welcome message again")
