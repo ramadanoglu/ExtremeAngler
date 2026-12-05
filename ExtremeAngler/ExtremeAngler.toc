@@ -8,9 +8,13 @@
 ## SavedVariables: ExtremeAnglerDB
 
 Core.lua
+Data.lua
+Logic.lua
 Gear.lua
 Stats.lua
 UI.lua
 Toast.lua
 Click.lua
+Guide.lua
+Map.lua
 Options.lua

@@ -3,6 +3,7 @@
   "private": true,
   "description": "Build tooling for Extreme Angler (Lua syntax check)",
   "dependencies": {
+    "fengari": "^0.1.5",
     "luaparse": "^0.3.1"
   }
 }

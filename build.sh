@@ -13,7 +13,7 @@ ADDONS="${WOW_ADDONS:-/c/Games/World of Warcraft/_forever_/Interface/AddOns}"
 CHECK="node $ROOT/.tools/check.js"
 NAME=ExtremeAngler
 SRC="$ROOT/$NAME"
-MODULES="Core Gear Stats UI Toast Click Options"
+MODULES="Core Data Logic Gear Stats UI Toast Click Guide Map Options"
 
 package() {
   local version
@@ -48,7 +48,7 @@ install() {
   rm -f "$dst"/*.lua
   cp "$out" "$dst/$NAME.lua"
   cp "$SRC/Bindings.xml" "$dst/Bindings.xml"
-  sed "s/^Core.lua\$/$NAME.lua/; /^\\(Gear\\|Stats\\|UI\\|Toast\\|Click\\|Options\\)\\.lua\$/d" "$SRC/$NAME.toc" > "$dst/$NAME.toc"
+  sed "s/^Core.lua\$/$NAME.lua/; /^\\(Data\\|Logic\\|Gear\\|Stats\\|UI\\|Toast\\|Click\\|Guide\\|Map\\|Options\\)\\.lua\$/d" "$SRC/$NAME.toc" > "$dst/$NAME.toc"
   rm -f "$out"
   echo "$NAME: syntax OK, installed to $dst"
 }
