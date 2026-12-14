@@ -25,8 +25,8 @@ MIT
 Paste the contents of ExtremeAngler/README.md (CurseForge's description editor accepts Markdown).
 
 ## File upload
-- File: dist/ExtremeAngler-1.2.0.zip
-- Display name: Extreme Angler 1.2.0
+- File: dist/ExtremeAngler-1.3.0.zip
+- Display name: Extreme Angler 1.3.0
 - Release type: Beta (switch to Release after some feedback)
 - Game version: WoW Forever 1.60.x
 - Changelog: paste ExtremeAngler/CHANGELOG.md (the section of the version you upload)
@@ -39,6 +39,7 @@ Paste the contents of ExtremeAngler/README.md (CurseForge's description editor a
 5. Collapsed card (one line)
 6. Fishing Guide window (/ea guide), Zones tab
 7. World map with the fishing skill line in the corner
+8. Stats card and Fishing Guide in the Classic style (Options -> Appearance -> Style)
 
 ## Logo / avatar
 Use media/logo.png (512x512). Regenerate with: python .tools/logo.py media/logo.png

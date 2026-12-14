@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- New Style option (Options > Extreme Angler > Appearance): Modern (flat dark card, as before) or Classic, built from the game's own frames: metal border, solid stone background, gold titles and accents, textured status bars. Changes the stats card, bobber timer, notification cards and the Fishing Guide at once, no reload needed.
+- The settings panel shows the addon version next to its title.
+- Fishing Guide: the close button and the Zones / Fish tabs no longer touch the window's top edge.
+- Fishing Guide: opens on the first click or key press (the very first toggle used to do nothing).
+
 ## 1.2.0
 
 ### Fishing Guide

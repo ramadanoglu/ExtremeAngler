@@ -75,6 +75,13 @@ Small cards that slide in and fade out:
 
 Each card type has a fitting game sound (or pick one sound for all, or none).
 
+### Two styles
+Pick a look in Options > Extreme Angler > Appearance:
+- **Modern** - a flat, dark, see-through card with blue accents.
+- **Classic** - built from the game's own frames: metal border, stone background, gold titles and textured status bars.
+
+Switches the stats card, bite timer, notification cards and the Fishing Guide at once, no reload needed.
+
 ### Lightweight
 - ~140 KB of memory, no libraries.
 - Settings panel is only built when you open it.
