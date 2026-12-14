@@ -102,6 +102,7 @@ ns.defaults = {
     stats = { casts = 0, catches = 0, items = {}, zones = {}, names = {} },
     learn = {},
     showMapSkill = true,
+    skin = "modern",
 }
 
 local function CopyDefaults(src, dst)

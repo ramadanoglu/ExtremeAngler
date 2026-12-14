@@ -119,14 +119,15 @@ end
 local function CreateCard()
     local card = CreateFrame("Button", nil, anchor, "BackdropTemplate")
     card:SetSize(TW, TH)
-    card:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    card:SetBackdropColor(0.05, 0.06, 0.08, 0.92)
-    card:SetBackdropBorderColor(1, 1, 1, 0.08)
-
     card.strip = card:CreateTexture(nil, "BORDER")
-    card.strip:SetPoint("TOPLEFT", 1, -1)
-    card.strip:SetPoint("BOTTOMLEFT", 1, 1)
     card.strip:SetWidth(3)
+    -- The colour strip sits just inside the border, which is thicker on the classic skin
+    ns.UI.SetFlatBackdrop(card, 0.92, nil, function(self, skin)
+        local i = skin.inset
+        self.strip:ClearAllPoints()
+        self.strip:SetPoint("TOPLEFT", i, -i)
+        self.strip:SetPoint("BOTTOMLEFT", i, i)
+    end)
 
     card.icon = card:CreateTexture(nil, "ARTWORK")
     card.icon:SetSize(30, 30)
@@ -175,7 +176,7 @@ function ns.Toast(icon, title, text, color, itemID, kind)
     if not ns.db then return end
     if #active >= MAX_ACTIVE then Release(active[1]) end
     local card = table.remove(pool) or CreateCard()
-    color = color or ACCENT
+    color = color or { ns.UI.Accent() }
     card.strip:SetColorTexture(color[1], color[2], color[3], 1)
     card.title:SetText(title)
     card.title:SetTextColor(color[1], color[2], color[3])
@@ -229,7 +230,7 @@ ns.Listen("SKILL_UP", function(rank, maxRank)
     if not ns.db.skillNotify then return end
     local text = ("Skill %d / %d"):format(rank, maxRank)
     if rank >= maxRank then text = text .. "  |cffff8c1a- train the next rank!|r" end
-    ns.Toast(FISH_ICON, "Fishing skill up", text, ACCENT, nil, "skill")
+    ns.Toast(FISH_ICON, "Fishing skill up", text, { ns.UI.Accent() }, nil, "skill")
 end)
 
 ns.Listen("SESSION_START", function()

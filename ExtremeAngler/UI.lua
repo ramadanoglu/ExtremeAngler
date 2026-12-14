@@ -20,10 +20,143 @@ local HEADER_H = 26
 local floor, min, max = math.floor, math.min, math.max
 
 -- ---------- Helpers ----------
-local function SetFlatBackdrop(frame, alpha)
-    frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    frame:SetBackdropColor(0.05, 0.06, 0.08, alpha or 0.88)
-    frame:SetBackdropBorderColor(1, 1, 1, 0.08)
+-- ---------- Skins ----------
+-- "modern": flat dark card, blue accents.
+-- "classic": the game's own window chrome (the thin metal NineSlice frame), the stone
+-- window background,
+-- gold titles and accents, textured status bars. If the client lacks a layout, a
+-- dialog background with a tooltip / dialog border is used instead.
+-- Everything skinned is remembered, so switching skins repaints it all live.
+local DIALOG_BG = "Interface\\DialogFrame\\UI-DialogBox-Background"
+local GOLD = { 1, 0.82, 0 }
+local SKINS = {
+    modern = {
+        backdrop = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 },
+        bg = { 0.05, 0.06, 0.08 }, border = { 1, 1, 1, 0.08 },
+        inset = 1, margin = 0, accent = true,
+        accentColor = { ACCENT_R, ACCENT_G, ACCENT_B },
+        title = { 1, 1, 1 }, divider = { 1, 1, 1, 0.06 }, highlight = 0.12,
+    },
+    classic = {
+        -- The thin metal frame everywhere: the full window frame has a title bar
+        -- that would sit over the Guide's own title and buttons
+        layout = "SimplePanelTemplate",
+        background = "Interface\\FrameGeneral\\UI-Background-Rock",
+        backdrop = {
+            bgFile = DIALOG_BG,
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true, tileSize = 32, edgeSize = 16,
+            insets = { left = 4, right = 4, top = 4, bottom = 4 },
+        },
+        bigBackdrop = {
+            bgFile = DIALOG_BG,
+            edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+            tile = true, tileSize = 32, edgeSize = 32,
+            insets = { left = 11, right = 11, top = 11, bottom = 11 },
+        },
+        bg = { 1, 1, 1 }, border = { 1, 1, 1, 1 },
+        inset = 4, margin = 8, accent = false,
+        opaque = true, -- solid like the game's own windows; the panel can be moved out of the way
+        accentColor = GOLD,
+        title = GOLD, divider = { 1, 0.82, 0, 0.2 }, highlight = 0.10,
+        barTexture = "Interface\\TargetingFrame\\UI-StatusBar",
+    },
+}
+UI.SKINS = { "modern", "classic" }
+UI.SKIN_LABELS = { modern = "Modern", classic = "Classic" }
+
+local skinned, skinListeners, bars = {}, {}, {}
+
+local function CurrentSkin()
+    return SKINS[ns.db and ns.db.skin] or SKINS.modern
+end
+UI.Skin = CurrentSkin
+
+-- The accent colour of the current skin (blue on modern, gold on classic)
+local function Accent()
+    local c = CurrentSkin().accentColor
+    return c[1], c[2], c[3]
+end
+UI.Accent = Accent
+
+local function HasLayout(name)
+    return name and NineSliceUtil and NineSliceUtil.ApplyLayoutByName
+        and NineSliceLayouts and NineSliceLayouts[name] and true or false
+end
+
+-- Window chrome: the border lives on its own child frame (border only, no centre,
+-- so it never covers the content); the background is a texture on the frame itself.
+local function ShowChrome(frame, e, layout, s)
+    if not e.chrome then
+        e.chrome = CreateFrame("Frame", nil, frame)
+        e.chrome:SetAllPoints()
+        e.chrome:SetFrameLevel(frame:GetFrameLevel() + 5)
+        e.base = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+        e.base:SetAllPoints()
+        e.base:SetColorTexture(0.08, 0.08, 0.08, 1)
+        e.stone = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+        e.stone:SetAllPoints()
+        e.stone:SetTexture(s.background, "REPEAT", "REPEAT")
+        e.stone:SetHorizTile(true)
+        e.stone:SetVertTile(true)
+    end
+    if e.layout ~= layout then
+        NineSliceUtil.ApplyLayoutByName(e.chrome, layout)
+        e.layout = layout
+    end
+    e.chrome:Show()
+    e.base:Show()
+    e.stone:Show()
+end
+
+local function HideChrome(e)
+    if not e.chrome then return end
+    e.chrome:Hide()
+    e.base:Hide()
+    e.stone:Hide()
+end
+
+local function Paint(frame)
+    local s, e = CurrentSkin(), skinned[frame]
+    local layout = s.layout
+    if HasLayout(layout) then
+        frame:SetBackdrop(nil)
+        ShowChrome(frame, e, layout, s)
+    else
+        HideChrome(e)
+        frame:SetBackdrop(e.big and s.bigBackdrop or s.backdrop)
+        frame:SetBackdropColor(s.bg[1], s.bg[2], s.bg[3], s.opaque and 1 or e.alpha)
+        frame:SetBackdropBorderColor(s.border[1], s.border[2], s.border[3], s.border[4])
+    end
+    if e.accent then e.accent:SetShown(s.accent) end
+    if e.onSkin then e.onSkin(frame, s) end
+end
+
+-- alpha: background opacity. accent: optional top line, hidden on the classic skin.
+-- onSkin(frame, skin): optional, for parts that sit on the border (skin.inset, skin.margin).
+-- big: a large window, gets the thick dialog border if the metal frame is missing.
+local function SetFlatBackdrop(frame, alpha, accent, onSkin, big)
+    skinned[frame] = { alpha = alpha or 0.88, accent = accent, onSkin = onSkin, big = big }
+    Paint(frame)
+end
+
+function UI.SetSkinAccent(frame, accent)
+    skinned[frame].accent = accent
+    Paint(frame)
+end
+
+-- fn(skin) runs now and on every skin change (title colours, dividers, highlights)
+function UI.OnSkinChange(fn)
+    skinListeners[#skinListeners + 1] = fn
+    fn(CurrentSkin())
+end
+
+function UI.ApplySkin()
+    local s = CurrentSkin()
+    for frame in pairs(skinned) do Paint(frame) end
+    for _, bar in ipairs(bars) do bar:Paint() end
+    for _, fn in ipairs(skinListeners) do fn(s) end
+    if UI.Request then UI.Request() end
 end
 
 local function Text(parent, font, justify)
@@ -63,15 +196,14 @@ local function AddFader(frame)
     end
 end
 
--- A flat bar made of two textures. width is fixed so no layout pass is needed.
+-- A bar made of two textures (flat on modern, the game's status bar texture on classic).
+-- width is fixed so no layout pass is needed.
 local function NewBar(parent, width, height, r, g, b)
-    local bar = {}
+    local bar = { r = r, g = g, b = b }
     bar.width = width
     bar.bg = parent:CreateTexture(nil, "ARTWORK")
-    bar.bg:SetColorTexture(1, 1, 1, 0.07)
     bar.bg:SetSize(width, height)
     bar.fill = parent:CreateTexture(nil, "ARTWORK", nil, 1)
-    bar.fill:SetColorTexture(r, g, b, 0.95)
     bar.fill:SetHeight(height)
     bar.fill:SetPoint("TOPLEFT", bar.bg, "TOPLEFT")
     function bar:SetPoint(...) self.bg:SetPoint(...) end
@@ -84,7 +216,25 @@ local function NewBar(parent, width, height, r, g, b)
             self.fill:SetWidth(self.width * f)
         end
     end
-    function bar:SetColor(r2, g2, b2) self.fill:SetColorTexture(r2, g2, b2, 0.95) end
+    function bar:Paint()
+        local tex = CurrentSkin().barTexture
+        if tex then
+            self.bg:SetColorTexture(0, 0, 0, 0.5)
+            self.fill:SetTexture(tex)
+            self.fill:SetVertexColor(self.r, self.g, self.b, 1)
+        else
+            self.bg:SetColorTexture(1, 1, 1, 0.07)
+            self.fill:SetColorTexture(self.r, self.g, self.b, 0.95)
+            self.fill:SetVertexColor(1, 1, 1, 1)
+        end
+    end
+    function bar:SetColor(r2, g2, b2)
+        if r2 == self.r and g2 == self.g and b2 == self.b then return end
+        self.r, self.g, self.b = r2, g2, b2
+        self:Paint()
+    end
+    bar:Paint()
+    bars[#bars + 1] = bar
     return bar
 end
 
@@ -151,6 +301,7 @@ accent:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 0.9)
 accent:SetPoint("TOPLEFT", 1, -1)
 accent:SetPoint("TOPRIGHT", -1, -1)
 accent:SetHeight(2)
+UI.SetSkinAccent(panel, accent)
 
 -- Header
 local icon = panel:CreateTexture(nil, "ARTWORK")
@@ -162,7 +313,7 @@ icon:SetPoint("TOPLEFT", PAD, -7)
 local title = Text(panel, "GameFontNormal")
 title:SetPoint("LEFT", icon, "RIGHT", 6, 0)
 title:SetText("Extreme Angler")
-title:SetTextColor(1, 1, 1)
+UI.OnSkinChange(function(skin) title:SetTextColor(skin.title[1], skin.title[2], skin.title[3]) end)
 
 local function IconButton(texture, size, tooltip, onClick)
     local b = CreateFrame("Button", nil, panel)
@@ -244,7 +395,7 @@ function lockBtn:Refresh()
     self.right:SetPoint("BOTTOMRIGHT", self.body, "TOPRIGHT", -2, lift)
     self.right:SetShown(locked) -- open shackle when unlocked
     local r, g, b, a = 1, 1, 1, 0.8
-    if not locked then r, g, b, a = ACCENT_R, ACCENT_G, ACCENT_B, 1 end
+    if not locked then r, g, b = Accent(); a = 1 end
     for _, t in ipairs({ self.body, self.left, self.right, self.top }) do
         t:SetVertexColor(r, g, b, a)
     end
@@ -268,7 +419,7 @@ skillLabel:SetPoint("TOPLEFT", PAD, -4)
 skillLabel:SetText("Fishing")
 local skillValue = Text(body, "GameFontHighlightSmall", "RIGHT")
 skillValue:SetPoint("TOPRIGHT", -PAD, -4)
-local skillBar = NewBar(body, CW, 6, ACCENT_R, ACCENT_G, ACCENT_B)
+local skillBar = NewBar(body, CW, 6, Accent())
 skillBar:SetPoint("TOPLEFT", PAD, -18)
 
 -- Flash over the skill bar on skill up
@@ -301,7 +452,10 @@ local sessionValue = Text(body, "GameFontHighlightSmall", "RIGHT")
 sessionValue:SetPoint("TOPRIGHT", -PAD, -50)
 
 local divider = body:CreateTexture(nil, "ARTWORK")
-divider:SetColorTexture(1, 1, 1, 0.06)
+UI.OnSkinChange(function(skin)
+    local d = skin.divider
+    divider:SetColorTexture(d[1], d[2], d[3], d[4])
+end)
 divider:SetSize(CW, 1)
 divider:SetPoint("TOPLEFT", PAD, -66)
 
@@ -349,7 +503,7 @@ local function GetRow(i)
     row.pct = Text(row, "GameFontHighlightSmall", "RIGHT")
     row.pct:SetPoint("TOPRIGHT", 0, -2)
 
-    row.bar = NewBar(row, CW - 22, 3, ACCENT_R, ACCENT_G, ACCENT_B)
+    row.bar = NewBar(row, CW - 22, 3, Accent())
     row.bar:SetPoint("TOPLEFT", 22, -16)
 
     rows[i] = row
@@ -415,7 +569,7 @@ local function RefreshPanel()
             skillValue:SetFormattedText("%d / %d", rank, maxRank)
         end
         skillBar:SetValue(Percent(rank, maxRank))
-        if rank >= maxRank then skillBar:SetColor(1, 0.55, 0.1) else skillBar:SetColor(ACCENT_R, ACCENT_G, ACCENT_B) end
+        if rank >= maxRank then skillBar:SetColor(1, 0.55, 0.1) else skillBar:SetColor(Accent()) end
     else
         skillValue:SetText("|cff999999-|r")
         skillBar:SetValue(0)
@@ -446,7 +600,8 @@ local function RefreshPanel()
             row.name:SetTextColor(r, g, b)
             row.pct:SetFormattedText("%d%%", floor(Percent(e.count, zone.catches) * 100 + 0.5))
             row.bar:SetValue(Percent(e.count, best)) -- relative to the most common catch
-            row.bar:SetColor(r * 0.5 + ACCENT_R * 0.5, g * 0.5 + ACCENT_G * 0.5, b * 0.5 + ACCENT_B * 0.5)
+            local ar, ag, ab = Accent()
+            row.bar:SetColor(r * 0.5 + ar * 0.5, g * 0.5 + ag * 0.5, b * 0.5 + ab * 0.5)
             row:Show()
             shown = i
         end
@@ -583,6 +738,7 @@ ns.Listen("LOGIN", function()
     end
     LoadPosition(panel, "panelPos", { "LEFT", "LEFT", 20, 0 })
     LoadPosition(timer, "timerPos", { "CENTER", "CENTER", 0, -180 })
+    UI.ApplySkin() -- frames were painted before saved settings loaded
     UI.Request()
     RefreshTimer()
 end)

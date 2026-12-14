@@ -67,6 +67,14 @@ local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", 16, -16)
 title:SetText("Extreme Angler")
 
+local GetMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+local version = GetMeta and GetMeta(ADDON, "Version")
+if version then
+    local ver = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    ver:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 1)
+    ver:SetText("v" .. version)
+end
+
 local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 sub:SetText("One key fishing: press to cast, press again on the splash to catch.")
@@ -136,6 +144,28 @@ soundBtn.Refresh = function()
     soundBtn:SetText("Sound: " .. label)
 end
 controls[#controls + 1] = soundBtn
+y = y - 28 - GAP
+
+Header("Appearance", L, y); y = y - 24
+-- Style picker: each click switches to the next style and repaints everything at once
+local skinBtn = Button("", 190, L, y, function(self)
+    local list, idx = ns.UI.SKINS, 1
+    for i, k in ipairs(list) do if k == ns.db.skin then idx = i end end
+    ns.db.skin = list[idx % #list + 1]
+    ns.UI.ApplySkin()
+    self.Refresh()
+end)
+skinBtn.Refresh = function()
+    skinBtn:SetText("Style: " .. (ns.UI.SKIN_LABELS[ns.db.skin] or ns.UI.SKIN_LABELS.modern))
+end
+skinBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText("Style", 1, 1, 1)
+    GameTooltip:AddLine("Modern: a flat dark card. Classic: the game's own tooltip frame. Applies to the stats card, timer, notification cards and the Fishing Guide.", nil, nil, nil, true)
+    GameTooltip:Show()
+end)
+skinBtn:SetScript("OnLeave", GameTooltip_Hide)
+controls[#controls + 1] = skinBtn
 
 -- ===== Right column =====
 y = -70
