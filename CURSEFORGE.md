@@ -25,8 +25,8 @@ MIT
 Paste the contents of ExtremeAngler/README.md (CurseForge's description editor accepts Markdown).
 
 ## File upload
-- File: dist/ExtremeAngler-1.3.0.zip
-- Display name: Extreme Angler 1.3.0
+- File: dist/ExtremeAngler-1.3.1.zip
+- Display name: Extreme Angler 1.3.1
 - Release type: Beta (switch to Release after some feedback)
 - Game version: WoW Forever 1.60.x
 - Changelog: paste ExtremeAngler/CHANGELOG.md (the section of the version you upload)

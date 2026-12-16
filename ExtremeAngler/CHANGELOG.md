@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Classic style: the border no longer sticks out of the bobber timer, the notification cards and the collapsed stats card.
+
 ## 1.3.0
 
 - New Style option (Options > Extreme Angler > Appearance): Modern (flat dark card, as before) or Classic, built from the game's own frames: metal border, solid stone background, gold titles and accents, textured status bars. Changes the stats card, bobber timer, notification cards and the Fishing Guide at once, no reload needed.
