@@ -54,6 +54,13 @@ local SKINS = {
             tile = true, tileSize = 32, edgeSize = 32,
             insets = { left = 11, right = 11, top = 11, bottom = 11 },
         },
+        -- For frames too short for the metal corners (timer, notifications, collapsed card)
+        smallBackdrop = {
+            bgFile = "Interface\\FrameGeneral\\UI-Background-Rock",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true, tileSize = 256, edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        },
         bg = { 1, 1, 1 }, border = { 1, 1, 1, 1 },
         inset = 4, margin = 8, accent = false,
         opaque = true, -- solid like the game's own windows; the panel can be moved out of the way
@@ -116,15 +123,26 @@ local function HideChrome(e)
     e.stone:Hide()
 end
 
+-- The metal corners have a fixed size: on a frame shorter than two of them they run
+-- past each other and stick out above and below it as vertical lines.
+local function TooShort(frame, e)
+    local top, bottom = e.chrome.TopLeftCorner, e.chrome.BottomLeftCorner
+    local need = (top and top:GetHeight() or 0) + (bottom and bottom:GetHeight() or 0)
+    if need <= 0 then need = 64 end
+    return frame:GetHeight() < need
+end
+
 local function Paint(frame)
     local s, e = CurrentSkin(), skinned[frame]
     local layout = s.layout
-    if HasLayout(layout) then
+    local hasLayout = HasLayout(layout)
+    if hasLayout then ShowChrome(frame, e, layout, s) end
+    e.short = hasLayout and TooShort(frame, e)
+    if hasLayout and not e.short then
         frame:SetBackdrop(nil)
-        ShowChrome(frame, e, layout, s)
     else
         HideChrome(e)
-        frame:SetBackdrop(e.big and s.bigBackdrop or s.backdrop)
+        frame:SetBackdrop(e.short and s.smallBackdrop or e.big and s.bigBackdrop or s.backdrop)
         frame:SetBackdropColor(s.bg[1], s.bg[2], s.bg[3], s.opaque and 1 or e.alpha)
         frame:SetBackdropBorderColor(s.border[1], s.border[2], s.border[3], s.border[4])
     end
@@ -138,6 +156,11 @@ end
 local function SetFlatBackdrop(frame, alpha, accent, onSkin, big)
     skinned[frame] = { alpha = alpha or 0.88, accent = accent, onSkin = onSkin, big = big }
     Paint(frame)
+    -- The stats card changes height (collapse, rows): swap the border when needed
+    frame:HookScript("OnSizeChanged", function(self)
+        local e = skinned[self]
+        if HasLayout(CurrentSkin().layout) and e.chrome and TooShort(self, e) ~= e.short then Paint(self) end
+    end)
 end
 
 function UI.SetSkinAccent(frame, accent)
