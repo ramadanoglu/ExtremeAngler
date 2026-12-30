@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+- Key bindings: at login the addon now waits until your bindings are loaded, so it no longer risks an error or saving the default bindings over yours.
+- Zones with more than 15 different catches: a newly caught fish was forgotten right away, so every catch showed a "New in ..." card and the fish never appeared on the stats card.
+
 ## 1.3.1
 
 - Classic style: the border no longer sticks out of the bobber timer, the notification cards and the collapsed stats card.
