@@ -134,21 +134,6 @@ function Stats.BiteZone()
     return lo, math.max(hi, lo + 1)
 end
 
--- Keeps a zone's item table small: drops the rarest entries beyond the limit
-local MAX_ZONE_ITEMS = 15
-local function PruneZone(items)
-    local count = 0
-    for _ in pairs(items) do count = count + 1 end
-    while count > MAX_ZONE_ITEMS do
-        local minId, minCount
-        for id, c in pairs(items) do
-            if not minCount or c < minCount then minId, minCount = id, c end
-        end
-        items[minId] = nil
-        count = count - 1
-    end
-end
-
 ns.On("CHAT_MSG_LOOT", function(msg)
     if not msg or IsSecret(msg) then return end
     local inWindow = ns.fishing or (GetTime() - castStopTime) < 5
@@ -197,7 +182,6 @@ ns.On("CHAT_MSG_LOOT", function(msg)
     st.items[id] = (st.items[id] or 0) + quantity
     local isNew = zone.items[id] == nil
     zone.items[id] = (zone.items[id] or 0) + quantity
-    if isNew then PruneZone(zone.items) end
     Stats.LearnItem(id, quantity, quality)
     Stats.session.items[id] = (Stats.session.items[id] or 0) + quantity
     ns.Fire("CATCH", id, quantity, isNew, newEver, quality)
