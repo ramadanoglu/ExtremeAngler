@@ -142,9 +142,18 @@ BINDING_HEADER_EXTREMEANGLER = "Extreme Angler"
 _G["BINDING_NAME_" .. BIND_CMD] = "Smart Cast (cast / catch)"
 
 local writingBinding = false
+local loginSyncPending = false
+
+-- The character's key bindings aren't always loaded at PLAYER_LOGIN: the
+-- binding set is then neither 1 (account) nor 2 (character), SaveBindings
+-- errors out, and saving would write the default bindings over the player's.
+local function BindingsReady()
+    local set = GetCurrentBindingSet()
+    return set == 1 or set == 2
+end
 
 local function WriteGameBinding(key)
-    if InCombatLockdown() or not key or key == "" then return end
+    if InCombatLockdown() or not key or key == "" or not BindingsReady() then return end
     writingBinding = true
     local k1, k2 = GetBindingKey(BIND_CMD)
     for _, k in ipairs({ k1 or false, k2 or false }) do
@@ -159,7 +168,7 @@ local function WriteGameBinding(key)
 end
 
 local function SyncFromGameBindings()
-    if writingBinding or not ns.db then return end
+    if writingBinding or not ns.db or not BindingsReady() then return end
     local key = GetBindingKey(BIND_CMD)
     if key and key ~= ns.db.key then
         ns.db.key = key
@@ -280,10 +289,15 @@ ns.On("ADDON_LOADED", function(name)
     ns.Fire("INIT")
 end)
 
+-- A key set in the game's Keybindings menu wins; otherwise publish ours there
+local function LoginBindingSync()
+    loginSyncPending = false
+    if GetBindingKey(BIND_CMD) then SyncFromGameBindings() else WriteGameBinding(ns.db.key) end
+end
+
 ns.On("PLAYER_LOGIN", function()
     if ns.db.savedCVars and not InCombatLockdown() then RestoreCVars() end
-    -- A key set in the game's Keybindings menu wins; otherwise publish ours there
-    if GetBindingKey(BIND_CMD) then SyncFromGameBindings() else WriteGameBinding(ns.db.key) end
+    if BindingsReady() then LoginBindingSync() else loginSyncPending = true end
     ns.ApplyBinding("cast")
     if not ns.db.enabled then ns.SetEventsActive(false) end
     ns.Fire("LOGIN")
@@ -321,7 +335,13 @@ ns.On("PLAYER_REGEN_ENABLED", function()
     if pendingBind then ns.ApplyBinding(pendingBind) end
 end)
 
-ns.On("UPDATE_BINDINGS", SyncFromGameBindings)
+ns.On("UPDATE_BINDINGS", function()
+    if loginSyncPending then
+        if ns.db and BindingsReady() then LoginBindingSync() end
+    else
+        SyncFromGameBindings()
+    end
+end)
 
 ns.On("PLAYER_LOGOUT", function()
     if ns.db and ns.db.savedCVars then RestoreCVars() end
